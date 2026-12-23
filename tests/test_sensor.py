@@ -144,11 +144,11 @@ async def test_past_years_are_loaded_once_a_day(hass, gateway, make_entry, poll)
     """A normal poll makes two requests."""
     entry = make_entry(expires_in=None)
     await setup(hass, entry)
-    count = len(gateway.mocker.mock_calls)
+    count = len(gateway.calls("telemetry"))
     await poll(entry, timedelta(minutes=15))
-    assert len(gateway.mocker.mock_calls) == count + 2
+    assert len(gateway.calls("telemetry")) == count + 2
     await poll(entry, timedelta(days=1))
-    assert len(gateway.mocker.mock_calls) == count + 2 + 4
+    assert len(gateway.calls("telemetry")) == count + 2 + 4
 
 
 async def test_past_years_unavailable(hass, gateway, make_entry, poll):

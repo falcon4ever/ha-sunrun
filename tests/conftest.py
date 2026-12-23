@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -60,11 +60,16 @@ class Gateway:
             **{(2025, month): 20.0 for month in range(1, 13)},
             **{(2026, month): 100.0 * month for month in range(1, 13)},
         }
+        # Final energy in kWh of finished days, by start of the slot
+        self.final: dict[date, dict[datetime, float]] = {}
+        self.without_details: set[date] = set()
         for method, path in (
             ("post", "/portal-auth/request-passwordless"),
             ("post", "/portal-auth/respond-passwordless"),
             ("get", "/pxe-portal/user"),
             ("get", "/pxe-portal/unified-telemetry"),
+            ("get", f"/performance-api/v1/site-production-daily/{SITE}"),
+            ("get", f"/performance-api/v1/site-production-minute/{SITE}"),
         ):
             getattr(mocker, method)(f"{BASE}{path}", side_effect=self._answer)
 
@@ -87,6 +92,28 @@ class Gateway:
             row["timestamp"] = start.isoformat(timespec="milliseconds")
             row["ENERGY_PRODUCTION"] = self.months.get((year, month))
         return body
+
+    def _final(self, path: str, query) -> list[dict[str, Any]]:
+        """Return finished days like the previous portal does, newest first."""
+        first = date.fromisoformat(query["startDate"][:10])
+        last = date.fromisoformat(query["endDate"][:10])
+        rows = []
+        for day, slots in self.final.items():
+            if not first <= day <= last:
+                continue
+            values = {day.isoformat(): sum(slots.values())}
+            if "minute" in path:
+                if day in self.without_details:
+                    continue
+                values = {
+                    slot.isoformat(timespec="milliseconds"): energy
+                    for slot, energy in slots.items()
+                }
+            rows += [
+                {"timestamp": key, "pvSolar": value, "solar": value * 1.02564}
+                for key, value in values.items()
+            ]
+        return sorted(rows, key=lambda row: row["timestamp"], reverse=True)
 
     async def _answer(self, method, url, data):
         def reply(status, body=None, content_type="application/json"):
@@ -131,6 +158,8 @@ class Gateway:
 
         if headers.get("Authorization") != self.valid_access:
             return reply(self.rejection[0], content_type=self.rejection[1])
+        if "site-production" in url.path:
+            return reply(200, self._final(url.path, url.query))
         assert url.query["prospectId"] == SITE
         if url.query["interval"] == "n-minutes":
             return reply(200, self.day)
@@ -138,8 +167,9 @@ class Gateway:
 
 
 @pytest.fixture(autouse=True)
-def _environment(enable_custom_integrations, freezer):
+def _environment(recorder_mock, enable_custom_integrations, freezer, monkeypatch):
     """Let Home Assistant load the integration, at the time of the fixtures."""
+    monkeypatch.setattr("custom_components.sunrun.history.REQUEST_PAUSE", 0)
     freezer.move_to(NOW)
 
 

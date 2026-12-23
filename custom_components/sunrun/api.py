@@ -6,6 +6,7 @@ Response bodies, tokens, contact details and account IDs must not reach the log.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import math
 from collections.abc import Callable
@@ -99,6 +100,16 @@ def _number(value: Any) -> float | None:
     return float(value) if math.isfinite(value) else None
 
 
+def _date_range(first: date, last: date, tz: tzinfo) -> dict[str, str]:
+    """Return the parameters for whole days, both included."""
+    start = datetime.combine(first, time.min, tz)
+    end = datetime.combine(last, time(23, 59, 59, 999000), tz)
+    return {
+        "startDate": start.isoformat(timespec="milliseconds"),
+        "endDate": end.isoformat(timespec="milliseconds"),
+    }
+
+
 def _parse_telemetry(body: Any) -> Telemetry:
     """Read a telemetry response."""
     data = body.get("data") if isinstance(body, dict) else None
@@ -130,7 +141,7 @@ def _parse_telemetry(body: Any) -> Telemetry:
 
 
 class SunrunApi:
-    """Sunrun API client. Its owner makes one call at a time."""
+    """Sunrun API client."""
 
     def __init__(
         self,
@@ -149,6 +160,8 @@ class SunrunApi:
         self._on_tokens = on_tokens
         self._tried_early_renewal = False
         self._code_token: str | None = None
+        # One request at a time, so that tokens are not renewed twice
+        self._lock = asyncio.Lock()
 
     async def request_code(
         self, *, phone: str | None = None, email: str | None = None
@@ -197,25 +210,66 @@ class SunrunApi:
         self, interval: str, first: date, last: date, tz: tzinfo
     ) -> Telemetry:
         """Get production from the first through the last day, both included."""
-        start = datetime.combine(first, time.min, tz)
-        end = datetime.combine(last, time(23, 59, 59, 999000), tz)
         body = await self._get(
             "/pxe-portal/unified-telemetry",
             {
+                "prospectId": self._prospect_id or "",
                 "interval": interval,
-                "startDate": start.isoformat(timespec="milliseconds"),
-                "endDate": end.isoformat(timespec="milliseconds"),
+                **_date_range(first, last, tz),
             },
         )
         return _parse_telemetry(body)
 
+    async def get_daily_energy(
+        self, first: date, last: date, tz: tzinfo
+    ) -> dict[date, float]:
+        """Get the final energy in kWh of finished days, for any number of days."""
+        rows = await self._get_final("daily", first, last, tz)
+        return {start.date(): energy for start, energy in rows.items()}
+
+    async def get_slot_energy(
+        self, first: date, last: date, tz: tzinfo
+    ) -> dict[datetime, float]:
+        """Get the final energy in kWh by start of the 15 minutes, for up to a week.
+
+        Unlike in telemetry, the timestamps always mark the start. Slots at night can
+        be missing.
+        """
+        rows = await self._get_final("minute", first, last, tz)
+        return {start: energy for start, energy in rows.items() if start.tzinfo}
+
+    async def _get_final(
+        self, kind: str, first: date, last: date, tz: tzinfo
+    ) -> dict[datetime, float]:
+        """Get final values from the API of the previous portal."""
+        rows = await self._get(
+            f"/performance-api/v1/site-production-{kind}/{self._prospect_id}",
+            _date_range(first, last, tz),
+        )
+        if not isinstance(rows, list):
+            raise SunrunApiError("Unexpected response format")
+        result = {}
+        for row in rows:
+            try:
+                start = datetime.fromisoformat(row["timestamp"])
+                # "solar" is an estimate that is slightly higher
+                energy = _number(row["pvSolar"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if energy is not None and first <= start.date() <= last:
+                result[start] = energy
+        return result
+
     async def _get(self, path: str, params: dict[str, str]) -> Any:
-        """Get data of the solar system, renewing the access token if needed."""
+        """Get data, renewing the access token if needed."""
+        async with self._lock:
+            return await self._get_locked(path, params)
+
+    async def _get_locked(self, path: str, params: dict[str, str]) -> Any:
         if self._tokens is None or not self._prospect_id:
             raise SunrunAuthError("Not signed in")
 
         await self._renew_early()
-        params = {"prospectId": self._prospect_id, **params}
         try:
             return await self._request(
                 "GET", path, access_token=self._tokens.access_token, params=params

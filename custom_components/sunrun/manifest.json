@@ -3,10 +3,11 @@
   "name": "Sunrun Solar",
   "codeowners": ["@falcon4ever"],
   "config_flow": true,
+  "dependencies": ["recorder"],
   "documentation": "https://github.com/falcon4ever/ha-sunrun",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/falcon4ever/ha-sunrun/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

@@ -39,16 +39,21 @@ unavailable and can be deleted.
 
 ## Energy dashboard
 
-Add **Lifetime production** as solar production, and none of the other sensors, since they
-count the same energy.
+Go to **Settings → Dashboards → Energy → Electricity → Add solar production** and pick **Sunrun
+solar production history**. Optionally add **Current power** as the power sensor. Do not add
+**Lifetime production** as well, because it counts the same energy.
 
-- Energy is recorded when Sunrun publishes it, usually within 15 to 20 minutes.
-- Production from before the installation, or while Home Assistant was off, is not assigned to
-  the hours in which it happened.
-- Sunrun replaces its provisional readings by final ones after a day or two. The difference was
-  0.4% on the one day compared so far. It can show up as a very small negative value.
-- The total shown on Sunrun's portal was 0.2% higher than the sum of its own daily values. This
-  integration uses the sum.
+The history is not a sensor, but statistics that the integration imports:
+
+- After the installation, it imports everything since the system was allowed to start producing.
+  That takes several minutes, about 50 requests per year. The history appears once it is complete.
+- Energy counts in the hour in which it was produced, also if Home Assistant was off.
+- Today's readings are added every 15 minutes. Sunrun replaces them by final values after a day or
+  two, so the last week is checked again every six hours.
+- If Sunrun has no hourly details for a day, all of its energy counts at noon.
+
+The total shown on Sunrun's portal was 0.2% higher than the sum of its own daily values. This
+integration uses the sum.
 
 ## Sign-in
 

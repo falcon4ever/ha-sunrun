@@ -51,6 +51,8 @@ class Production:
     lifetime: float | None
     # Midnight at the solar system, when the energy of today started from zero.
     day_start: datetime
+    # Energy of today by the UTC hour in which it was produced
+    today_by_hour: dict[datetime, float]
 
 
 def token_data(tokens: Tokens) -> dict[str, Any]:
@@ -62,10 +64,15 @@ def token_data(tokens: Tokens) -> dict[str, Any]:
     }
 
 
-def _first_year(pto_date: str | None) -> int | None:
-    """Return the year in which the system started producing."""
+def hour_of(moment: datetime) -> datetime:
+    """Return the start of the hour in UTC."""
+    return dt_util.as_utc(moment).replace(minute=0, second=0, microsecond=0)
+
+
+def _first_day(pto_date: str | None) -> date | None:
+    """Return the day on which the system started producing."""
     try:
-        return date.fromisoformat(pto_date or "").year
+        return date.fromisoformat(pto_date or "")
     except ValueError:
         return None
 
@@ -84,7 +91,7 @@ class SunrunCoordinator(DataUpdateCoordinator[Production]):
             name=DOMAIN,
             update_interval=SCAN_INTERVAL,
         )
-        self._api = SunrunApi(
+        self.api = SunrunApi(
             async_get_clientsession(hass),
             Tokens(
                 entry.data[CONF_ACCESS_TOKEN],
@@ -94,7 +101,7 @@ class SunrunCoordinator(DataUpdateCoordinator[Production]):
             entry.data[CONF_PROSPECT_ID],
             self._store_tokens,
         )
-        self._first_year = _first_year(entry.data.get(CONF_PTO_DATE))
+        self.first_day = _first_day(entry.data.get(CONF_PTO_DATE))
         # The time zone of the solar system, until known that of Home Assistant.
         self._tz = dt_util.get_default_time_zone()
         self._tz_name = str(self._tz)
@@ -135,30 +142,31 @@ class SunrunCoordinator(DataUpdateCoordinator[Production]):
         if await self._async_load_past_years(today):
             lifetime = sum(self._months.values())
 
-        energy = [
-            reading.energy_kwh
-            for reading in telemetry.readings
-            if reading.energy_kwh is not None
-        ]
+        by_hour: dict[datetime, float] = {}
+        for reading in telemetry.readings:
+            if reading.energy_kwh is not None:
+                hour = hour_of(reading.start)
+                by_hour[hour] = by_hour.get(hour, 0.0) + reading.energy_kwh
         power_w, last_reading = _latest_power(telemetry, now)
         return Production(
             power_w=power_w,
             last_reading=last_reading,
-            today=sum(energy) if energy else None,
+            today=sum(by_hour.values()) if by_hour else None,
             this_month=this_year.get((today.year, today.month)),
             this_year=sum(this_year.values()) if this_year else None,
             lifetime=lifetime,
             day_start=datetime.combine(today, time.min, self._tz),
+            today_by_hour=by_hour,
         )
 
     async def _async_get_day(self, now: datetime) -> Telemetry:
         """Get today's readings."""
         today = now.astimezone(self._tz).date()
-        return await self._api.get_telemetry(INTERVAL_DAY, today, today, self._tz)
+        return await self.api.get_telemetry(INTERVAL_DAY, today, today, self._tz)
 
     async def _async_get_year(self, year: int) -> dict[tuple[int, int], float]:
         """Get the energy of each month of a year, which includes today's so far."""
-        telemetry = await self._api.get_telemetry(
+        telemetry = await self.api.get_telemetry(
             INTERVAL_YEAR, date(year, 1, 1), date(year, 12, 31), self._tz
         )
         months = {
@@ -178,12 +186,12 @@ class SunrunCoordinator(DataUpdateCoordinator[Production]):
 
         Returns whether the lifetime total can be calculated.
         """
-        if self._first_year is None:
+        if self.first_day is None:
             return False
         if self._past_years_day == today:
             return True
         try:
-            for year in range(self._first_year, today.year):
+            for year in range(self.first_day.year, today.year):
                 await self._async_get_year(year)
         except SunrunAuthError:
             raise

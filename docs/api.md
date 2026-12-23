@@ -38,7 +38,15 @@ within 14 minutes of signing in, the response had no tokens.
   slot. Once a day is final, they mark its end. Power timestamps always mark the start. This
   matters for hourly values, not for daily totals.
 
-The older `GET /performance-api/v1/site-production-{minute,daily,monthly,yearly}/{prospectId}`
-has final values only and nothing for today. `pvSolar` is the measured energy, `solar` is 2.56%
-higher and is called estimated production elsewhere. Rows are newest first. Timestamps of
-`minute` always mark the start of the slot, which makes it a good source for hourly history.
+## Final values
+
+`GET /performance-api/v1/site-production-{minute,daily,monthly,yearly}/{prospectId}` with `startDate`
+and `endDate`, used by the previous portal, my.sunrun.com.
+
+- It has finished days only and nothing for today. Rows are newest first.
+- `pvSolar` is the measured energy in kWh. `solar` is 2.56% higher and is called estimated
+  production elsewhere.
+- `minute` has 15-minute slots. Timestamps always mark their start, which makes it the better source
+  for hourly history. Slots at night can be missing. Captured for up to 8 days per request, and
+  for the most recent month only.
+- `daily` returned all 3.6 years in one request.
