@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "sensor": {
+      "current_power": {
+        "default": "mdi:solar-power"
+      },
+      "daily_production": {
+        "default": "mdi:solar-power-variant"
+      },
+      "last_reading": {
+        "default": "mdi:clock-check-outline"
+      },
+      "lifetime_production": {
+        "default": "mdi:solar-power-variant-outline"
+      },
+      "production_this_month": {
+        "default": "mdi:calendar-month"
+      },
+      "production_this_year": {
+        "default": "mdi:calendar"
+      }
+    }
+  }
+}

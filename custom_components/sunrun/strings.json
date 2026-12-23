@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Sunrun",
+        "description": "Enter the phone number or email address of your Sunrun account. Sunrun will send a verification code to it.",
+        "data": {
+          "contact": "Phone number or email address"
+        }
+      },
+      "code": {
+        "title": "Enter the code",
+        "description": "Enter the 6-digit code that Sunrun sent to {contact}.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Sunrun again",
+        "description": "Sunrun no longer accepts the saved sign-in. Submit to have a new verification code sent to {contact}."
+      },
+      "reauth_code": {
+        "title": "Enter the code",
+        "description": "Enter the 6-digit code that Sunrun sent to {contact}.",
+        "data": {
+          "code": "Verification code"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Sunrun could not be reached or did not respond as expected. Please try again.",
+      "invalid_auth": "Sunrun did not accept this code. Please try again.",
+      "invalid_code": "The code must have 6 digits.",
+      "invalid_contact": "Enter a US phone number or an email address."
+    },
+    "abort": {
+      "already_configured": "This solar system is already set up.",
+      "no_system": "There is no solar system on this Sunrun account.",
+      "reauth_successful": "You are signed in again.",
+      "wrong_account": "The code was for a different Sunrun account."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_power": {
+        "name": "Current power"
+      },
+      "daily_production": {
+        "name": "Production today"
+      },
+      "last_reading": {
+        "name": "Last reading"
+      },
+      "lifetime_production": {
+        "name": "Lifetime production"
+      },
+      "production_this_month": {
+        "name": "Production this month"
+      },
+      "production_this_year": {
+        "name": "Production this year"
+      }
+    }
+  }
+}

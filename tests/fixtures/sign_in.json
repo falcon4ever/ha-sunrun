@@ -1,0 +1,186 @@
+{
+ "data": {
+  "accessToken": "synthetic-access-1",
+  "idToken": "synthetic-id",
+  "refreshToken": "synthetic-refresh-1",
+  "accessTokenIat": 0,
+  "accessTokenExp": 0,
+  "refreshTokenIat": 0,
+  "refreshTokenExp": 0
+ },
+ "phoneNumber": "x",
+ "masterContractInfo": [
+  {
+   "billingMethod": "x",
+   "contractId": "x",
+   "masterId": "x",
+   "opptyId": "x"
+  }
+ ],
+ "hasAutoPay": false,
+ "contact": {
+  "city": "x",
+  "contactId": "x",
+  "email": "x",
+  "firstName": "x",
+  "lastName": "x",
+  "postalCode": "x",
+  "primaryPhone": "x",
+  "state": "x",
+  "street": "x"
+ },
+ "status": "x",
+ "loginMethod": "x",
+ "TTL": 0,
+ "loginValues": [
+  {
+   "id": "x",
+   "type": "x",
+   "value": "x"
+  }
+ ],
+ "eligibleForAutopay": false,
+ "loginEmailOrPhone": "x",
+ "customerNumber": "x",
+ "cacheCreatedDate": "x",
+ "customerUserNumber": "x",
+ "emailAddress": "x",
+ "cognitoUserId": "x",
+ "systemRoles": [
+  {
+   "opportunityId": "x",
+   "prospectId": "x",
+   "role": "x"
+  }
+ ],
+ "dataSource": "x",
+ "customerUserId": "x",
+ "opportunitiesWithContracts": [
+  {
+   "ACHFee": 0,
+   "ACHFeeType": "x",
+   "acquisitionChannel": "x",
+   "agreementType": "x",
+   "autopayByCreditCardEligible": false,
+   "billingMethod": "x",
+   "contact": {
+    "communication_preference": "x",
+    "contactId": "x",
+    "contact_id": "x",
+    "firstName": "x",
+    "first_name": "x",
+    "isCurrentOwner": false,
+    "last_name": "x",
+    "master_key": "x",
+    "phone_number": "x",
+    "role": "x"
+   },
+   "contract": {
+    "ACHFee": 0,
+    "accountId": "x",
+    "additionalSystem": false,
+    "agreementProductType": "x",
+    "agreementTermYears": 0,
+    "agreementType": "x",
+    "billingMethod": "x",
+    "billingNotificationPreference": "x",
+    "billingType": "x",
+    "brightBox": false,
+    "contactId": "x",
+    "contractId": "x",
+    "customerSignoff": "x",
+    "cx_pro_info": {
+     "email_address": "x",
+     "full_name": "x"
+    },
+    "eligibleForAutoPay": false,
+    "escalator": "x",
+    "hasAutoPay": false,
+    "id": "x",
+    "installPartnerName": "x",
+    "isPotentialNewHomesCustomer": false,
+    "leadSource": "x",
+    "masterId": "x",
+    "paperBillFeeWaived": false,
+    "productType": "x",
+    "projectId": "x",
+    "proposalId": "x",
+    "proposalNumber": "x",
+    "ptoDate": "2024-05-10",
+    "purchasedThru": "x",
+    "serviceContractAgreementNumber": "x",
+    "serviceContractName": "x",
+    "siteAuditCompleted": "x",
+    "sowId": "x",
+    "status": "x",
+    "sunrunStart": "x",
+    "teFundName": "x",
+    "utilityCompany": "x"
+   },
+   "customer_type": null,
+   "cx_pro_info": {
+    "email_address": "x",
+    "full_name": "x"
+   },
+   "deal_id": "x",
+   "electricity_supplier_third_party": null,
+   "eligibleForAutoPay": false,
+   "entitlements": [
+    {
+     "createdDate": "x",
+     "endDate": "x",
+     "entitlementTerm": "x",
+     "id": "x",
+     "name": "x",
+     "startDate": "x",
+     "status": "x"
+    }
+   ],
+   "facility_address_city": "x",
+   "facility_address_country": "x",
+   "facility_address_line1": "x",
+   "facility_address_state": "x",
+   "facility_address_zip_code": "x",
+   "generation_supplier": null,
+   "generation_supply_plan_start_date": null,
+   "generation_supply_plan_term_length": null,
+   "grid_programs": [
+    {
+     "active": false,
+     "customer_authorization": null,
+     "incentive": null,
+     "opt_out_requested": null,
+     "participation_end_date": null,
+     "participation_start_date": null,
+     "program_name": "x",
+     "utility_authorization": "x"
+    }
+   ],
+   "hasAutoPay": false,
+   "installBranchId": "x",
+   "multi_family_home": false,
+   "oppty_id": "x",
+   "parentOpportunityId": null,
+   "parent_proposal_created_date": null,
+   "parent_proposal_issued_date": null,
+   "preliminary_app_complete_date": "x",
+   "productBundle": "x",
+   "product_offering": "x",
+   "program_type": null,
+   "project_id": "x",
+   "project_sow_id": "x",
+   "prospect_id": "9000001",
+   "sales_rep_info": {
+    "email_address": "x",
+    "first_name": "x",
+    "last_name": "x"
+   },
+   "service_contract_event_program_type": null,
+   "service_contract_id": "x",
+   "stage_name": "x",
+   "timeZone": "America/Denver",
+   "transferedSinceOrangeMigration": false
+  }
+ ],
+ "loadedFromCache": false
+}

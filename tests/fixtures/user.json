@@ -1,0 +1,53 @@
+{
+ "contact": {
+  "emailAddress": "x",
+  "phoneNumber": "x"
+ },
+ "opportunitiesWithContracts": [
+  {
+   "opptyId": "x",
+   "prospectId": "x",
+   "productOffering": "x",
+   "contact": {
+    "contactId": "x",
+    "firstName": "x",
+    "lastName": "x",
+    "isCurrentOwner": false
+   },
+   "address": {
+    "line1": "x",
+    "city": "x",
+    "state": "x",
+    "zip": "x",
+    "country": "x"
+   },
+   "hasAutoPay": false,
+   "agreementType": "x",
+   "billingMethod": "x",
+   "achFee": 0,
+   "achFeeType": "x",
+   "autopayByCreditCardEligible": false,
+   "eligibleForAutoPay": false,
+   "isVivintSolarLegalNoticeEligible": false,
+   "multiFamilyHome": false,
+   "customerType": null,
+   "parentProposalCreatedDate": null,
+   "contract": {
+    "accountId": "x",
+    "contractId": "x",
+    "id": "x",
+    "billingNotificationPreference": "x",
+    "paperBillFeeWaived": false,
+    "ptoDate": "x",
+    "masterId": "x",
+    "proposalId": "x",
+    "purchasedThru": "x",
+    "leadSource": "x",
+    "sowId": "x",
+    "utilityCompany": "x",
+    "serviceContractName": "x"
+   }
+  }
+ ],
+ "hasAutoPay": false
+}
